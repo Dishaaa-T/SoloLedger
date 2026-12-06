@@ -148,9 +148,12 @@ export default function MonthlyCashFlowChart() {
             <div className="w-full overflow-x-auto">
               <svg
                 viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-                width="100%"
-                height="auto"
-                style={{ display: 'block', minWidth: '560px' }}
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  height: 'auto',
+                  minWidth: '560px',
+                }}
                 role="img"
                 aria-label="Line chart of monthly income, expenses and net profit"
               >

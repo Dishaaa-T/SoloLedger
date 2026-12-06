@@ -25,8 +25,11 @@ def get_connection() -> sqlite3.Connection:
     - row_factory = sqlite3.Row lets us read columns by name (row["email"]).
     - PRAGMA foreign_keys = ON is per-connection in SQLite, so we turn it
       on every time we connect. Without it, foreign keys are not enforced.
+    - FastAPI may close a request-scoped connection on a different worker
+      thread from the one that opened it; connections are never shared across
+      requests.
     """
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn

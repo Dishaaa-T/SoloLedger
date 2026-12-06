@@ -116,13 +116,17 @@ npm run dev
 
 The app will usually be available at **http://localhost:5173**.
 
+In development, Vite proxies `/api` requests to the backend at
+**http://127.0.0.1:8000**, avoiding browser CORS restrictions.
+
 *Optional:* If your API runs somewhere other than the default, create a `.env` file in the `frontend` folder and set:
 
 ```env
 VITE_API_BASE_URL=http://127.0.0.1:8000
 ```
 
-If `VITE_API_BASE_URL` is not set, the frontend uses `http://127.0.0.1:8000`.
+Restart Vite after changing this setting. If it is not set, development uses
+the Vite proxy; production defaults to **http://127.0.0.1:8000**.
 
 ### API documentation
 

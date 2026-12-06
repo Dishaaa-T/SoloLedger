@@ -158,7 +158,13 @@ def create_invoice(payload: InvoiceCreate, db: sqlite3.Connection = Depends(get_
         db.rollback()
         raise _integrity_error_to_http(exc, payload.invoice_number)
 
-    return _row_to_invoice(_fetch_invoice(db, cursor.lastrowid))
+    invoice_id = cursor.lastrowid
+    if invoice_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Could not determine the created invoice.",
+        )
+    return _row_to_invoice(_fetch_invoice(db, invoice_id))
 
 
 @router.get("", response_model=list[InvoiceOut])
@@ -229,16 +235,19 @@ def update_invoice(
 
     # The request may change only one date, so check the merged pair
     # against the stored invoice.
-    issue = (
-        payload.issue_date
-        if "issue_date" in sent
-        else date.fromisoformat(existing["issue_date"])
-    )
-    due = (
-        payload.due_date
-        if "due_date" in sent
-        else date.fromisoformat(existing["due_date"])
-    )
+    if "issue_date" in sent:
+        if payload.issue_date is None:
+            raise HTTPException(status_code=422, detail="Issue date cannot be null.")
+        issue = payload.issue_date
+    else:
+        issue = date.fromisoformat(existing["issue_date"])
+
+    if "due_date" in sent:
+        if payload.due_date is None:
+            raise HTTPException(status_code=422, detail="Due date cannot be null.")
+        due = payload.due_date
+    else:
+        due = date.fromisoformat(existing["due_date"])
     if due < issue:
         raise HTTPException(
             status_code=422,
